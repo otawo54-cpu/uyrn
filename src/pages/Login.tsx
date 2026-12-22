@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -13,6 +13,8 @@ import {
   Mail,
 } from 'lucide-react'
 import { Header } from '@/components/layout/Header'
+import { ApiError } from '@/lib/api'
+import { roleHome, useAuth } from '@/lib/auth'
 import { Footer } from '@/components/layout/Footer'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -22,15 +24,16 @@ import { cn } from '@/lib/utils'
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Emailni kiriting.').email('Email manzil noto‘g‘ri.'),
-  password: z.string().min(6, 'Parol kamida 6 belgidan iborat bo‘lishi kerak.'),
+  password: z.string().min(1, 'Parolni kiriting.'),
 })
 
 type LoginFormValues = z.infer<typeof loginSchema>
 
 export default function Login() {
   const navigate = useNavigate()
+  const { user, login } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
-  const [googleLoading, setGoogleLoading] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   const {
     register,
@@ -41,15 +44,20 @@ export default function Login() {
     defaultValues: { email: '', password: '' },
   })
 
-  const onSubmit = async (values: LoginFormValues) => {
-    await new Promise((resolve) => setTimeout(resolve, 500))
-    console.info('Kirish:', values.email)
-    navigate('/member')
-  }
+  // Cookie hali yaroqli bo‘lsa, foydalanuvchi o‘z kabinetiga o‘tadi.
+  useEffect(() => {
+    if (user) navigate(roleHome[user.role], { replace: true })
+  }, [user, navigate])
 
-  const handleGoogle = () => {
-    setGoogleLoading(true)
-    window.setTimeout(() => navigate('/member'), 700)
+  const onSubmit = async (values: LoginFormValues) => {
+    setSubmitError(null)
+
+    try {
+      const loggedIn = await login(values.email, values.password)
+      navigate(roleHome[loggedIn.role], { replace: true })
+    } catch (error) {
+      setSubmitError(error instanceof ApiError ? error.message : 'Kirish amalga oshmadi')
+    }
   }
 
   return (
@@ -136,13 +144,20 @@ export default function Login() {
                   )}
                 </div>
 
+                {submitError && (
+                  <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-rejected-bg p-3 text-xs font-medium text-rejected-fg">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>{submitError}</span>
+                  </div>
+                )}
+
                 <Button type="submit" variant="accent" size="lg" className="w-full" disabled={isSubmitting}>
                   {isSubmitting ? 'Kirilmoqda…' : 'Kirish'}
                   <ArrowRight />
                 </Button>
 
                 <p className="text-center text-xs text-navy-400">
-                  Demo rejimi: istalgan email va 6+ belgili parol bilan kiring.
+                  Parolni admin beradi. Kirish ishlamasa, admin bilan bog‘laning.
                 </p>
               </form>
 
@@ -162,8 +177,9 @@ export default function Login() {
                 variant="outline"
                 size="lg"
                 className="w-full"
-                onClick={handleGoogle}
-                disabled={googleLoading}
+                onClick={() =>
+                  setSubmitError('Google orqali kirish hali mavjud emas. Email va parol bilan kiring.')
+                }
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -183,7 +199,7 @@ export default function Login() {
                     d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.7 0 3.99 2.47 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75Z"
                   />
                 </svg>
-                {googleLoading ? 'Ulanmoqda…' : 'Google orqali kirish'}
+                Google orqali kirish
               </Button>
 
               <div className="mt-6 flex items-start gap-3 rounded-xl border border-pending-fg/20 bg-pending-bg p-4">

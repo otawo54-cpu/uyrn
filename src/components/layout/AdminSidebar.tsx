@@ -42,9 +42,18 @@ interface AdminSidebarProps {
   onSelect: (section: AdminSection) => void
   mobileOpen: boolean
   onMobileClose: () => void
+  onLogout?: () => void
+  admin?: { fullName: string; initials: string; role: string }
 }
 
-export function AdminSidebar({ active, onSelect, mobileOpen, onMobileClose }: AdminSidebarProps) {
+export function AdminSidebar({
+  active,
+  onSelect,
+  mobileOpen,
+  onMobileClose,
+  onLogout,
+  admin = { fullName: 'Sardor Akramov', initials: 'SA', role: 'Administrator' },
+}: AdminSidebarProps) {
   const navigate = useNavigate()
 
   return (
@@ -141,14 +150,17 @@ export function AdminSidebar({ active, onSelect, mobileOpen, onMobileClose }: Ad
 
         <div className="border-t border-white/10 p-3">
           <div className="flex items-center gap-2.5 rounded-xl px-2 py-2">
-            <Avatar initials="SA" tone="gold" className="h-9 w-9" />
+            <Avatar initials={admin.initials} tone="gold" className="h-9 w-9" />
             <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-sm font-semibold text-white">Sardor Akramov</p>
-              <p className="text-xs text-navy-300">Administrator</p>
+              <p className="truncate text-sm font-semibold text-white">{admin.fullName}</p>
+              <p className="text-xs text-navy-300">{admin.role}</p>
             </div>
             <button
               type="button"
-              onClick={() => navigate('/')}
+              onClick={() => {
+                onLogout?.()
+                navigate('/')
+              }}
               className="rounded-lg p-1.5 text-navy-300 transition-colors hover:bg-white/10 hover:text-white"
               aria-label="Chiqish"
             >

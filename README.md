@@ -1,6 +1,36 @@
 # UYRN — O‘zbekiston yoshlari tadqiqot tarmog‘i
 
-Zamonaviy, responsive frontend ilova. Backend ulanmagan — barcha ma’lumotlar `src/data/mockData.ts` faylidan olinadi.
+Zamonaviy, responsive frontend ilova. Frontend hozircha mock ma’lumot bilan ishlaydi (`src/data/mockData.ts`).
+
+Backend API alohida papkada: [`server/`](server/README.md) — Node.js + Express + TypeScript + MongoDB (Mongoose) + Zod + bcrypt + JWT.
+
+## Backend API
+
+```bash
+cd server
+npm install
+cp .env.example .env   # DATABASE_URL (mongodb://...) va JWT_SECRET ni to‘ldiring
+npm run seed           # indekslar + demo ma’lumot
+npm run dev            # http://localhost:4000/api/health
+```
+
+To‘liq yo‘riqnoma va endpointlar jadvali: [`server/README.md`](server/README.md).
+
+Dev rejimida Vite `/api` so‘rovlarini `http://localhost:4000` ga proksi qiladi. Backend alohida terminalda ishlasin:
+
+```bash
+cd server && npm run dev
+```
+
+Login: `/login`. Kirgandan keyin rolga qarab yo‘naltiradi: admin → `/admin`, mentor → `/mentor`, a’zo → `/member`. Demo loginlar (seed):
+
+| Email | Parol | Rol |
+| --- | --- | --- |
+| `admin@uyrn.uz` | `Admin123!` | ADMIN |
+| `mentor@uyrn.uz` | `Mentor123!` | MENTOR |
+| `member@uyrn.uz` | `Member123!` | MEMBER |
+
+Boshqa API manzili uchun `VITE_API_URL` o‘zgaruvchisini bering (standart: `/api`).
 
 ## Texnologiyalar
 

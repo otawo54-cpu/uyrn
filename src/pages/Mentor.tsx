@@ -47,6 +47,7 @@ import {
   MENTOR_MEETINGS,
 } from '@/data/mockData'
 import type { DraftFeedback, User } from '@/types'
+import { toHeaderUser, useAuth } from '@/lib/auth'
 import { cn } from '@/lib/utils'
 
 const MENTOR_NAV = [
@@ -108,6 +109,8 @@ function StatCard({ label, value, hint, icon: Icon, highlight }: StatCardProps) 
 }
 
 export default function Mentor() {
+  const { user: authUser, logout } = useAuth()
+  const mentorUser = toHeaderUser(MENTOR_USER, authUser)
   const [selectedDraft, setSelectedDraft] = useState<DraftFeedback | null>(null)
   const [draftFeedback, setDraftFeedback] = useState('')
   const [answeredIds, setAnsweredIds] = useState<string[]>([])
@@ -143,7 +146,7 @@ export default function Mentor() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header user={MENTOR_USER} appNav={MENTOR_NAV} />
+      <Header user={mentorUser} appNav={MENTOR_NAV} onLogout={() => void logout()} />
 
       <main className="flex-1 py-8 sm:py-10">
         <div className="container-page">

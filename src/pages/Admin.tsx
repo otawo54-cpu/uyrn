@@ -41,6 +41,7 @@ import {
 import { APPLICATIONS, GROUPS, MENTORS } from '@/data/mockData'
 import type { Application, ApplicationStatus } from '@/types'
 import { formatDate, formatDateShort } from '@/lib/date'
+import { initialsOf, roleLabel, useAuth } from '@/lib/auth'
 import { cn } from '@/lib/utils'
 
 type FilterStatus = 'all' | ApplicationStatus
@@ -102,6 +103,7 @@ function StatCard({ label, value, hint, icon: Icon, tone, active, onClick }: Sta
 }
 
 export default function Admin() {
+  const { user: authUser, logout } = useAuth()
   const [activeSection, setActiveSection] = useState<AdminSection>('arizalar')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [applications, setApplications] = useState<Application[]>(APPLICATIONS)
@@ -187,6 +189,12 @@ export default function Admin() {
         onSelect={setActiveSection}
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
+        onLogout={() => void logout()}
+        admin={
+          authUser
+            ? { fullName: authUser.fullName, initials: initialsOf(authUser.fullName), role: roleLabel(authUser.role) }
+            : undefined
+        }
       />
 
       <div className="lg:pl-[264px]">

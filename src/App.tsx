@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { ProtectedRoute } from '@/components/RouteGuard'
+import { AuthProvider } from '@/lib/auth'
 import Landing from '@/pages/Landing'
 import Apply from '@/pages/Apply'
 import Login from '@/pages/Login'
@@ -29,17 +31,27 @@ function ScrollManager() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ScrollManager />
-      <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/apply" element={<Apply />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/member" element={<Member />} />
-        <Route path="/mentor" element={<Mentor />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <ScrollManager />
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/apply" element={<Apply />} />
+          <Route path="/login" element={<Login />} />
+
+          <Route element={<ProtectedRoute role="MEMBER" />}>
+            <Route path="/member" element={<Member />} />
+          </Route>
+          <Route element={<ProtectedRoute role="MENTOR" />}>
+            <Route path="/mentor" element={<Mentor />} />
+          </Route>
+          <Route element={<ProtectedRoute role="ADMIN" />}>
+            <Route path="/admin" element={<Admin />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }

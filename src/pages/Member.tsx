@@ -30,6 +30,7 @@ import {
   MY_SUBMISSIONS,
 } from '@/data/mockData'
 import { formatDate, formatToday } from '@/lib/date'
+import { toHeaderUser, useAuth } from '@/lib/auth'
 import { cn } from '@/lib/utils'
 
 const MEMBER_NAV = [
@@ -39,7 +40,8 @@ const MEMBER_NAV = [
 ]
 
 export default function Member() {
-  const member = CURRENT_MEMBER
+  const { user: authUser, logout } = useAuth()
+  const member = toHeaderUser(CURRENT_MEMBER, authUser)
   const mentor = MEMBER_MENTOR
   const group = MEMBER_GROUP_MEMBERS
   const currentProject = MY_SUBMISSIONS[0]
@@ -58,7 +60,7 @@ export default function Member() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header user={member} appNav={MEMBER_NAV} />
+      <Header user={member} appNav={MEMBER_NAV} onLogout={() => void logout()} />
 
       <main className="flex-1 py-8 sm:py-10">
         <div className="container-page">

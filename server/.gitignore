@@ -1,0 +1,10 @@
+# Server
+node_modules/
+dist/
+src/generated/
+*.log
+
+# Environment
+.env
+.env.local
+.env.*.local
