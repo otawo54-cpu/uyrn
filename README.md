@@ -34,6 +34,22 @@ npm run build
 npm run preview
 ```
 
+## Hosting (Render)
+
+Ilova statik fayllardan iborat. `server.js` `dist/` papkasini tarqatadi va barcha yo‘llar uchun `index.html` qaytaradi (SPA routing).
+
+Render sozlamalari:
+
+- Build command: `npm install && npm run build`
+- Start command: `npm start` — bu `node server.js` ni ishga tushiradi va `PORT` muhit o‘zgaruvchisini o‘qiydi.
+
+Mahalliy tekshirish:
+
+```bash
+npm run build
+npm start
+```
+
 ## Tuzilma
 
 ```text
