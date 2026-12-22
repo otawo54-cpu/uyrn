@@ -34,11 +34,25 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     throw new ApiError(0, 'Serverga ulanib bo‘lmadi. API ishlayotganini tekshiring.')
   }
 
-  const data: unknown = await response.json().catch(() => null)
+  const text = await response.text()
+  let data: unknown = null
+  try {
+    data = text ? JSON.parse(text) : null
+  } catch {
+    data = null
+  }
 
   if (!response.ok) {
     const message = (data as { error?: { message?: string } } | null)?.error?.message
     throw new ApiError(response.status, message ?? `So‘rov xatosi (${response.status})`)
+  }
+
+  // JSON o‘rniga HTML kelsa, `/api` proksisi ishlamayapti.
+  if (data === null) {
+    throw new ApiError(
+      response.status,
+      'API topilmadi. Server HTML qaytardi. Hosting’da API_URL o‘rnatilganini va qayta deploy qilinganini tekshiring.',
+    )
   }
 
   return data as T
