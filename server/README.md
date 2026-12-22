@@ -125,10 +125,10 @@ curl -X PATCH http://localhost:4000/api/admin/applications/<ID>/approve \
 2. Build command: `npm install --include=dev && npm run build`
 3. Start command: `npm start`
 4. Environment: `DATABASE_URL` (MongoDB Atlas manzili), `JWT_SECRET`, `FRONTEND_URL`, `NODE_ENV=production`.
+5. Birinchi marta Shell → `npm run seed`.
 
 Atlas’da **Network Access** bo‘limida Render IP’lariga ruxsat bering (`0.0.0.0/0` dan boshlash mumkin).
 
-Muhim: cookie `SameSite=Lax`, shuning uchun frontend va API bir saytda bo‘lishi kerak. `*.onrender.com` subdomenlari alohida sayt hisoblanadi va brauzer cookie’ni yubormaydi. Variantlar:
+Muhim: cookie `SameSite=Lax`, shuning uchun brauzer uchun frontend va API bir domenda bo‘lishi kerak. `*.onrender.com` subdomenlari alohida sayt hisoblanadi va brauzer cookie’ni yubormaydi.
 
-- ikkala servisni bitta domen ostiga qo‘ying, yoki
-- frontend’dan `/api` so‘rovlarini proksi orqali yuboring.
+Shuning uchun frontend servisida `API_URL` o‘zgaruvchisini bering (`https://<api-servis>.onrender.com`). Root `server.js` `/api` so‘rovlarini shu manzilga uzatadi va cookie bir domenda qoladi. Batafsil: [`../README.md`](../README.md).

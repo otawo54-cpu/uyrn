@@ -77,8 +77,30 @@ Mahalliy tekshirish:
 
 ```bash
 npm run build
-npm start
+API_URL=http://localhost:4000 npm start
 ```
+
+`API_URL` berilsa, statik server `/api` so‘rovlarini shu manzilga uzatadi. Brauzer faqat bitta domen ko‘radi, shuning uchun sessiya cookie’si (`SameSite=Lax`) ishlaydi.
+
+## Render'ga joylash (bir domen)
+
+Ikki Web Service kerak. Brauzer API bilan faqat frontend domeni orqali gaplashadi.
+
+**1. API servisi**
+
+- Root directory: `server`
+- Build: `npm install --include=dev && npm run build`
+- Start: `npm start`
+- Environment: `DATABASE_URL` (MongoDB Atlas), `JWT_SECRET`, `FRONTEND_URL` (frontend manzili), `NODE_ENV=production`
+- Birinchi marta: Shell → `npm run seed`
+
+**2. Frontend servisi** (mavjud servis)
+
+- Build: `npm install --include=dev && npm run build`
+- Start: `npm start`
+- Environment: `API_URL=https://<api-servis>.onrender.com`
+
+`VITE_API_URL` kerak emas: frontend `/api` ga so‘rov yuboradi, statik server uni API'ga uzatadi.
 
 ## Tuzilma
 
